@@ -932,3 +932,20 @@ button.secondary {
 
 .stat:has(.day-today) { border-color: #ffc9c9; background: #fff8f8; }
 .stat:has(.day-tomorrow) { border-color: #b2f2bb; background: #f6fff7; }
+
+/* 외부 의존 서비스가 멈췄을 때의 안내. 검색해 봐야 알게 하면 안 된다. */
+.service-notice {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #f3c6c6;
+  border-radius: 10px;
+  background: #fdf3f3;
+  color: #8a2a2a;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.service-notice a {
+  color: inherit;
+}

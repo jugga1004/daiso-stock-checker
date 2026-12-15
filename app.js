@@ -338,6 +338,17 @@
       return "오늘 조회 가능 횟수를 초과한 것 같습니다. 잠시 후 다시 시도해주세요.";
     }
     if (err && err.message === "NETWORK_ERROR") {
+      // 다이소 재고는 외부 공개 API(daiso-mcp / mcp.aka.page)에 기대고 있었는데
+      // 2026년 12월 그 서비스가 운영을 종료했다. 호스트가 DNS에서 아예 사라져서
+      // (NXDOMAIN) fetch가 네트워크 오류로 떨어진다 — 사용자 인터넷 문제가 아니다.
+      // 그래서 "네트워크 연결을 확인해주세요"는 거짓말이 되고, 사용자는 제 쪽
+      // 와이파이만 들여다보게 된다.
+      if (currentBrand().key === "daiso") {
+        return (
+          "재고 조회에 쓰던 외부 공개 API(daiso-mcp)가 2026년 12월에 운영을 종료했습니다. " +
+          "네트워크 문제가 아니며, 다른 방법을 붙이기 전까지 재고 확인은 동작하지 않습니다."
+        );
+      }
       return "네트워크 연결을 확인해주세요.";
     }
     if (err && err.status >= 500) {
@@ -349,7 +360,23 @@
   // ---------------------------------------------------------------------
   // 화면 전환 / 모드 탭
   // ---------------------------------------------------------------------
+  // 재고 조회가 기대던 공개 API가 종료됐다. 검색을 눌러봐야 그 사실을 알게
+  // 하면 안 되므로, 재고 탭을 열자마자 보이게 한다.
+  function renderServiceNotice() {
+    var box = document.getElementById("serviceNotice");
+    if (!box) return;
+    var down = currentBrand().key === "daiso";
+    box.hidden = !down;
+    if (down) {
+      box.innerHTML =
+        "<strong>재고 확인은 현재 중단 상태입니다.</strong> 조회에 쓰던 외부 공개 API" +
+        '(<a href="https://github.com/hmmhmmhm/daiso-mcp" target="_blank" rel="noopener noreferrer">daiso-mcp</a>)가 ' +
+        "2026년 12월에 운영을 종료했습니다. 네트워크 문제가 아닙니다.";
+    }
+  }
+
   function navigateTo(screen) {
+
     state.screen = screen;
     setHidden(el.viewSearch, screen !== "search");
     setHidden(el.viewProduct, screen !== "product");
@@ -374,6 +401,7 @@
       tab.setAttribute("aria-selected", String(tab.dataset.service === service));
     });
     el.serviceDesc.textContent = SERVICE_DESC[service];
+    renderServiceNotice();
     setHidden(el.modeTabs, service !== "stock");
 
     if (service === "duty") {
@@ -1395,4 +1423,7 @@
   });
 
   renderFavoriteStores();
+  // 첫 화면에서도 중단 안내가 보여야 한다. setService는 같은 서비스면 바로
+  // 반환하므로 시작 시점에는 호출되지 않는다.
+  renderServiceNotice();
 })();
